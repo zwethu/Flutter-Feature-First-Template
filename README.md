@@ -5,12 +5,22 @@ A Flutter template repo with a feature-first folder structure, already made for 
 ## Start
 
 ```
-flutter create . --platforms=android,ios,web
+flutter create . --org com.yourname --platforms=android,ios,web
 flutter pub get
 flutter run
 ```
 
 The first command adds the android, ios and web folders. It keeps the files that are already here.
+
+Change `com.yourname` to your own name. It becomes the app id. Google Play does not accept `com.example`, and you can not change the id after the release.
+
+Then add this line in `android/app/src/main/AndroidManifest.xml`, above `<application`:
+
+```xml
+<uses-permission android:name="android.permission.INTERNET"/>
+```
+
+Flutter adds it only for debug. Without it, the release app can have no internet.
 
 ## Folders
 
@@ -22,7 +32,7 @@ lib/
     setup/       backend address, get_it, Firebase, theme and language
     routing/     all pages and their paths
     errors/      AppException, Result, Firebase login errors, crash handler
-    network/     HTTP setup (optional, delete it if you use only Firebase)
+    network/     HTTP calls, and a check if the phone is online
     storage/     save data on the phone with Hive
     l10n/        all texts, one file for each language
     utils/       small helpers that know nothing about any feature
