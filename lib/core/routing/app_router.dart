@@ -9,6 +9,7 @@ import '../constants/app_colors.dart';
 import '../constants/app_sizes.dart';
 import '../constants/app_text.dart';
 import '../l10n/app_localizations.dart';
+import '../network/internet_checker.dart';
 import '../setup/app_locator.dart';
 import '../setup/app_settings.dart';
 import 'app_routes.dart';
@@ -32,7 +33,10 @@ abstract final class AppRouter {
         builder: (context, state) => ProviderScope(
           overrides: [
             FeatureNotifier.provider.overrideWith(
-              () => FeatureNotifier(AppLocator.get<FeatureRepository>()),
+              () => FeatureNotifier(
+                repository: AppLocator.get<FeatureRepository>(),
+                internet: AppLocator.get<InternetChecker>(),
+              ),
             ),
           ],
           child: const FeatureScreen(),

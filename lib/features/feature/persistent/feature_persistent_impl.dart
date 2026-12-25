@@ -50,6 +50,7 @@ class FeaturePersistentImpl implements FeaturePersistent {
     if (id == null) throw ArgumentError('The model needs an id');
     await _pendingBox.put(id, PendingChange.save.name);
     await _box.put(id, model);
+    await _markAgain(id, PendingChange.save);
     _changed.add(null);
   }
 
@@ -57,7 +58,15 @@ class FeaturePersistentImpl implements FeaturePersistent {
   Future<void> deleteChange(String id) async {
     await _pendingBox.put(id, PendingChange.delete.name);
     await _box.delete(id);
+    await _markAgain(id, PendingChange.delete);
     _changed.add(null);
+  }
+
+  /// A sync can finish between our two writes and remove the mark. Then the
+  /// change would never be sent. To send it two times is safe.
+  Future<void> _markAgain(String id, PendingChange change) async {
+    if (_pendingBox.get(id) == change.name) return;
+    await _pendingBox.put(id, change.name);
   }
 
   @override

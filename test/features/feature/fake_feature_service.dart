@@ -12,6 +12,9 @@ class FakeFeatureService implements FeatureService {
   /// Only [save] fails with it.
   AppErrorType? saveError;
 
+  /// Only [delete] fails with it.
+  AppErrorType? deleteError;
+
   /// Runs while [save] is not finished yet.
   Future<void> Function()? onSave;
 
@@ -52,7 +55,7 @@ class FakeFeatureService implements FeatureService {
 
   @override
   Future<void> delete(String id) async {
-    _check();
+    _check(deleteError);
     models.remove(id);
   }
 }

@@ -3,21 +3,29 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/errors/result.dart';
+import '../../../../core/network/internet_checker.dart';
 import '../../models/feature_model.dart';
 import '../../repositories/feature_repository.dart';
 import '../feature_state.dart';
 
 /// The state of the list screen, with Provider.
 class FeatureProvider extends ChangeNotifier {
-  FeatureProvider(this._repository)
-      : _state = FeatureState(models: _repository.getAll()) {
+  FeatureProvider({
+    required FeatureRepository repository,
+    required InternetChecker internet,
+  })  : _repository = repository,
+        _internet = internet,
+        _state = FeatureState(models: repository.getAll()) {
     _subscription = _repository
         .watchAll()
         .listen((models) => _setState(state.withModels(models)));
+    _internetSubscription = _internet.onBack.listen((_) => load());
   }
 
   final FeatureRepository _repository;
+  final InternetChecker _internet;
   late final StreamSubscription<List<FeatureModel>> _subscription;
+  late final StreamSubscription<void> _internetSubscription;
 
   FeatureState _state;
   FeatureState get state => _state;
@@ -25,6 +33,7 @@ class FeatureProvider extends ChangeNotifier {
   bool _isDisposed = false;
 
   /// Sends the waiting changes, then loads the first page.
+  /// Runs again by itself when the internet comes back.
   /// Call it again when the user pulls to refresh.
   Future<void> load() async {
     if (state.isLoading) return;
@@ -80,6 +89,7 @@ class FeatureProvider extends ChangeNotifier {
   void dispose() {
     _isDisposed = true;
     _subscription.cancel();
+    _internetSubscription.cancel();
     super.dispose();
   }
 }

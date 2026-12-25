@@ -107,32 +107,33 @@ class FeatureRepositoryImpl implements FeatureRepository {
   Future<void> clear() => _oneAtATime(_persistent.clear);
 
   Future<void> _send(String id) async {
-    final model = _persistent.getById(id);
-    try {
-      switch (_persistent.getPending(id)) {
-        case PendingChange.delete:
+    switch (_persistent.getPending(id)) {
+      case PendingChange.save:
+        final model = _persistent.getById(id);
+        // The phone is still saving it. The next sync sends it.
+        if (model == null) return;
+        await _service.save(model);
+        // The user can change or delete it while we send. Then the new change
+        // must wait for the next sync.
+        if (_persistent.getPending(id) == PendingChange.save &&
+            _persistent.getById(id) == model) {
+          await _persistent.removePending(id);
+        }
+      case PendingChange.delete:
+        try {
           await _service.delete(id);
           await _persistent.remove(id);
-        case PendingChange.save when model != null:
-          await _service.save(model);
-          // The user can change it again while we send. Then it must wait for
-          // the next sync.
-          if (_persistent.getById(id) == model) {
-            await _persistent.removePending(id);
-          }
-        case PendingChange.save:
-          await _persistent.removePending(id);
-        case null:
-          break;
-      }
-    } on AppException catch (error) {
-      if (_rejected.contains(error.type)) await _undo(id);
-      rethrow;
+        } on AppException catch (error) {
+          if (_rejected.contains(error.type)) await _undoDelete(id);
+          rethrow;
+        }
+      case null:
+        return;
     }
   }
 
-  /// Puts back what the backend has.
-  Future<void> _undo(String id) async {
+  /// The backend does not allow the delete, so the model comes back.
+  Future<void> _undoDelete(String id) async {
     try {
       final model = await _service.getById(id);
       await _persistent.removePending(id);

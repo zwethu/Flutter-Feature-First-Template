@@ -45,8 +45,10 @@ abstract interface class FeatureRepository {
   /// Sends all waiting changes to the backend.
   ///
   /// `noInternet` is normal here: the changes wait for the next [sync].
-  /// `badInput`, `noPermission` and `notFound` mean that the backend said no.
-  /// Then the phone goes back to the data of the backend. Tell the user.
+  ///
+  /// When the backend says no, we never delete what the user wrote. The model
+  /// stays on the phone and waits. Show the error, so the user can edit the
+  /// model or delete it. Only a delete is undone: the model comes back.
   Future<Result<void>> sync();
 
   /// Call this on logout, so the next user does not see this data.

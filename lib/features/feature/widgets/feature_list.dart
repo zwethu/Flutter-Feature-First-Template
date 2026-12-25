@@ -6,6 +6,7 @@ import '../../../core/reusable_widgets/app_message.dart';
 import '../models/feature_model.dart';
 import '../state/feature_state.dart';
 import 'feature_list_item.dart';
+import 'feature_list_skeleton.dart';
 import 'feature_load_more.dart';
 
 /// Shows the state: loading, empty, error or the list.
@@ -40,7 +41,11 @@ class FeatureList extends StatelessWidget {
       );
     }
     if (models.isEmpty) {
-      return FeatureLoadMore(state: state, onLoadMore: onLoadMore);
+      return FeatureLoadMore(
+        state: state,
+        onLoadMore: onLoadMore,
+        loading: const FeatureListSkeleton(),
+      );
     }
 
     return RefreshIndicator(

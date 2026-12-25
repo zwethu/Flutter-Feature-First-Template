@@ -3,13 +3,18 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/result.dart';
+import '../../../../core/network/internet_checker.dart';
 import '../../models/feature_model.dart';
 import '../../repositories/feature_repository.dart';
 import '../feature_state.dart';
 
 /// The state of the list screen, with Riverpod.
 class FeatureNotifier extends Notifier<FeatureState> {
-  FeatureNotifier(this._repository);
+  FeatureNotifier({
+    required FeatureRepository repository,
+    required InternetChecker internet,
+  })  : _repository = repository,
+        _internet = internet;
 
   /// `AppRouter` gives the real one, because only `AppRouter` and `main.dart`
   /// call `AppLocator.get`:
@@ -17,7 +22,10 @@ class FeatureNotifier extends Notifier<FeatureState> {
   /// ProviderScope(
   ///   overrides: [
   ///     FeatureNotifier.provider.overrideWith(
-  ///       () => FeatureNotifier(AppLocator.get<FeatureRepository>()),
+  ///       () => FeatureNotifier(
+  ///         repository: AppLocator.get<FeatureRepository>(),
+  ///         internet: AppLocator.get<InternetChecker>(),
+  ///       ),
   ///     ),
   ///   ],
   ///   child: const FeatureScreen(),
@@ -30,6 +38,7 @@ class FeatureNotifier extends Notifier<FeatureState> {
   );
 
   final FeatureRepository _repository;
+  final InternetChecker _internet;
 
   @override
   FeatureState build() {
@@ -37,10 +46,13 @@ class FeatureNotifier extends Notifier<FeatureState> {
           (models) => state = state.withModels(models),
         );
     ref.onDispose(subscription.cancel);
+    final internetSubscription = _internet.onBack.listen((_) => load());
+    ref.onDispose(internetSubscription.cancel);
     return FeatureState(models: _repository.getAll());
   }
 
   /// Sends the waiting changes, then loads the first page.
+  /// Runs again by itself when the internet comes back.
   /// Call it again when the user pulls to refresh.
   Future<void> load() async {
     if (state.isLoading) return;

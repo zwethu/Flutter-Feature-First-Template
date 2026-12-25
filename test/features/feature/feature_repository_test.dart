@@ -86,21 +86,67 @@ void main() {
       expect(repository.getAll(), isEmpty);
     });
 
-    test('backend says no to an update: the old data comes back', () async {
+    test('backend says no to an update: it stays, and can be fixed', () async {
       await startWithModel();
       await repository.update(model.copyWith(title: 'Bad'));
       service.saveError = AppErrorType.badInput;
       expect(await repository.sync(), failsWith(AppErrorType.badInput));
-      expect(repository.getById('a'), model);
+      expect(repository.getById('a')?.title, 'Bad');
+      expect(persistent.getPendingIds(), ['a']);
+
+      service.saveError = null;
+      await repository.update(model.copyWith(title: 'Good'));
+      expect(await repository.sync(), isA<Success<void>>());
+      expect(service.models['a']?.title, 'Good');
       expect(persistent.getPendingIds(), isEmpty);
     });
 
-    test('backend says no to a new model: it goes away', () async {
-      await add('Bad');
+    for (final type in [
+      AppErrorType.badInput,
+      AppErrorType.noPermission,
+      AppErrorType.notFound,
+    ]) {
+      test('backend says ${type.name} to a new model: it stays', () async {
+        final added = await add('New');
+        service.saveError = type;
+        expect(await repository.sync(), failsWith(type));
+        await repository.loadPage();
+        expect(repository.getAll(), [added]);
+        expect(persistent.getPendingIds(), [added.id]);
+      });
+    }
+
+    test('the user can delete a model that the backend does not take',
+        () async {
+      final added = await add('Bad');
       service.saveError = AppErrorType.badInput;
-      expect(await repository.sync(), failsWith(AppErrorType.badInput));
+      await repository.sync();
+      await repository.delete(added.id!);
+      expect(await repository.sync(), isA<Success<void>>());
       expect(repository.getAll(), isEmpty);
       expect(persistent.getPendingIds(), isEmpty);
+    });
+
+    test('backend says no to a delete: the model comes back', () async {
+      await startWithModel();
+      await repository.delete('a');
+      service.deleteError = AppErrorType.noPermission;
+      expect(await repository.sync(), failsWith(AppErrorType.noPermission));
+      expect(repository.getAll(), [model]);
+      expect(persistent.getPendingIds(), isEmpty);
+    });
+
+    test('a delete made while we send is not lost', () async {
+      await startWithModel();
+      await repository.update(model.copyWith(title: 'Changed'));
+      service.onSave = () async {
+        service.onSave = null;
+        await repository.delete('a');
+      };
+      await repository.sync();
+      await repository.sync();
+      expect(service.models, isEmpty);
+      expect(repository.getAll(), isEmpty);
     });
 
     test('server problem: the change waits', () async {

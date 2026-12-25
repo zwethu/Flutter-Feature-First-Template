@@ -30,7 +30,8 @@
   listens to `watchAll()`.
 - `add`, `update` and `delete` change the phone first. Then state calls
   `sync()` to send them.
-- Screen opens or pull to refresh: `sync()`, then `loadPage()`.
+- Screen opens, pull to refresh, or the internet comes back: `sync()`, then
+  `loadPage()`.
 - The app makes the id, not the backend.
 
 ## Code style
@@ -40,6 +41,8 @@
 - No functions that return a widget, like `Widget _buildList()`. Make a widget
   class in `widgets/`.
 - Use `AppColors`, `AppText`, `AppSizes` and `AppAssets` on screens.
+- For images from the internet use `AppImage`, not `Image.network`.
+- Save login tokens with `flutter_secure_storage`, never with Hive.
 - A class gets everything it needs from its constructor, so we can test it.
   Only `main.dart` and `AppRouter` call `AppLocator.get`. Screens, state,
   repositories, services and persistent never do.

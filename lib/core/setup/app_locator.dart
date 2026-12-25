@@ -1,3 +1,4 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
@@ -9,6 +10,7 @@ import '../../features/feature/repositories/feature_repository_impl.dart';
 import '../../features/feature/services/feature_service.dart';
 import '../../features/feature/services/feature_service_http_impl.dart';
 import '../network/api_client.dart';
+import '../network/internet_checker.dart';
 import '../storage/local_storage.dart';
 import 'app_config.dart';
 import 'app_settings.dart';
@@ -32,6 +34,9 @@ abstract final class AppLocator {
 
     _getIt.registerLazySingleton<ApiClient>(
       () => ApiClient(baseUrl: AppConfig.baseUrl),
+    );
+    _getIt.registerLazySingleton<InternetChecker>(
+      () => InternetChecker(Connectivity()),
     );
 
     // Your features. Add the services and repositories here too.

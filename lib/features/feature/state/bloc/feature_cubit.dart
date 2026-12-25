@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/result.dart';
+import '../../../../core/network/internet_checker.dart';
 import '../../models/feature_model.dart';
 import '../../repositories/feature_repository.dart';
 import '../feature_state.dart';
@@ -11,17 +12,25 @@ import '../feature_state.dart';
 ///
 /// A Cubit is the simple kind of Bloc: methods, no event classes.
 class FeatureCubit extends Cubit<FeatureState> {
-  FeatureCubit(this._repository)
-      : super(FeatureState(models: _repository.getAll())) {
+  FeatureCubit({
+    required FeatureRepository repository,
+    required InternetChecker internet,
+  })  : _repository = repository,
+        _internet = internet,
+        super(FeatureState(models: repository.getAll())) {
     _subscription = _repository
         .watchAll()
         .listen((models) => emit(state.withModels(models)));
+    _internetSubscription = _internet.onBack.listen((_) => load());
   }
 
   final FeatureRepository _repository;
+  final InternetChecker _internet;
   late final StreamSubscription<List<FeatureModel>> _subscription;
+  late final StreamSubscription<void> _internetSubscription;
 
   /// Sends the waiting changes, then loads the first page.
+  /// Runs again by itself when the internet comes back.
   /// Call it again when the user pulls to refresh.
   Future<void> load() async {
     if (state.isLoading) return;
@@ -71,6 +80,7 @@ class FeatureCubit extends Cubit<FeatureState> {
   @override
   Future<void> close() async {
     await _subscription.cancel();
+    await _internetSubscription.cancel();
     return super.close();
   }
 }

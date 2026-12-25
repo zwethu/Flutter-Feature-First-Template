@@ -58,6 +58,15 @@ Do not edit the `app_localizations*.dart` files. Flutter makes them.
 
 Never change or reuse a `HiveField` number after the app is released. Users would lose their saved data.
 
+## App icon and splash screen
+
+Put your logo in `assets/logo/logo.png` (1024 x 1024). Then run:
+
+```
+dart run flutter_launcher_icons
+dart run flutter_native_splash:create
+```
+
 ## Firebase and Crashlytics
 
 The code is ready, but it is **off**. The app runs without a Firebase project.

@@ -9,11 +9,20 @@ class FeatureLoadMore extends StatelessWidget {
   const FeatureLoadMore({
     required this.state,
     required this.onLoadMore,
+    this.loading = const Center(
+      child: Padding(
+        padding: EdgeInsets.all(AppSizes.m),
+        child: CircularProgressIndicator(),
+      ),
+    ),
     super.key,
   });
 
   final FeatureState state;
   final VoidCallback onLoadMore;
+
+  /// What the user sees while the page loads.
+  final Widget loading;
 
   @override
   Widget build(BuildContext context) {
@@ -33,11 +42,6 @@ class FeatureLoadMore extends StatelessWidget {
         if (context.mounted) onLoadMore();
       });
     }
-    return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(AppSizes.m),
-        child: CircularProgressIndicator(),
-      ),
-    );
+    return loading;
   }
 }
