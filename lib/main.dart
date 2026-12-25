@@ -13,16 +13,16 @@ Future<void> main() async {
   AppErrorHandler.setup(report: AppFirebase.reportCrash);
   await AppFirebase.setup();
   await AppLocator.setup();
-  runApp(const App());
+  runApp(App(settings: AppLocator.get<AppSettings>()));
 }
 
 class App extends StatelessWidget {
-  const App({super.key});
+  const App({required this.settings, super.key});
+
+  final AppSettings settings;
 
   @override
   Widget build(BuildContext context) {
-    final settings = AppLocator.get<AppSettings>();
-
     // Builds again when the user changes the theme or language.
     return ListenableBuilder(
       listenable: settings,

@@ -17,6 +17,12 @@
 - No loose constants or functions. Put them inside a class.
   This keeps Ctrl+Space clean.
 - Use `AppColors`, `AppText`, `AppSizes` and `AppAssets` on screens.
+- A class gets everything it needs from its constructor, so we can test it.
+  Only `main.dart` and `AppRouter` call `AppLocator.get`. Screens, state,
+  repositories, services and persistent never do.
+- Services, persistent and repositories have a contract:
+  `abstract interface class X`. The real class uses `implements X`.
+  Names: `FeaturePersistent` and `FeaturePersistentImpl`.
 - Services and repositories are singletons, made in `AppLocator`.
   The state of one screen is never a singleton.
 - Logout must clear all saved user data.

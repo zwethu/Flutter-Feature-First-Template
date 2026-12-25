@@ -10,26 +10,32 @@ import '../setup/app_settings.dart';
 import 'app_routes.dart';
 
 /// Which path opens which screen.
+///
+/// This is the place to call `AppLocator.get` and give the result to a screen.
+/// The screen itself gets everything from its constructor.
 abstract final class AppRouter {
   static final GoRouter router = GoRouter(
     initialLocation: AppRoutes.start,
     routes: [
       GoRoute(
         path: AppRoutes.start,
-        builder: (context, state) => const _StartScreen(),
+        builder: (context, state) => StartScreen(
+          settings: AppLocator.get<AppSettings>(),
+        ),
       ),
     ],
   );
 }
 
 /// Only here so the app can run. Delete it when you add your first feature.
-class _StartScreen extends StatelessWidget {
-  const _StartScreen();
+class StartScreen extends StatelessWidget {
+  const StartScreen({required this.settings, super.key});
+
+  final AppSettings settings;
 
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
-    final settings = AppLocator.get<AppSettings>();
 
     return Scaffold(
       body: SafeArea(

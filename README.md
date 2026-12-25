@@ -50,6 +50,14 @@ To add a language, copy `app_en.arb`, for example to `app_th.arb`. Change `@@loc
 
 Do not edit the `app_localizations*.dart` files. Flutter makes them.
 
+## Save a model with Hive
+
+1. Give the model a new `typeId`, and a `HiveField` number for each field. See `feature_model.dart`.
+2. Run `dart run build_runner build`. It makes the `.g.dart` file.
+3. Add `Hive.registerAdapter(...)` in `app_locator.dart`.
+
+Never change or reuse a `HiveField` number after the app is released. Users would lose their saved data.
+
 ## Firebase and Crashlytics
 
 The code is ready, but it is **off**. The app runs without a Firebase project.

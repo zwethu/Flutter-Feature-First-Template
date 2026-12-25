@@ -1,5 +1,9 @@
 import 'package:get_it/get_it.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
+import '../../features/feature/models/feature_model.dart';
+import '../../features/feature/persistent/feature_persistent.dart';
+import '../../features/feature/persistent/feature_persistent_impl.dart';
 import '../network/api_client.dart';
 import '../storage/local_storage.dart';
 import 'app_config.dart';
@@ -14,6 +18,9 @@ abstract final class AppLocator {
   static Future<void> setup() async {
     await LocalStorage.init();
 
+    // Hive models. Add one line for each model you save on the phone.
+    Hive.registerAdapter(FeatureModelAdapter());
+
     // The first screen needs the theme, so we load the settings now.
     _getIt.registerSingleton<AppSettings>(
       AppSettings(await LocalStorage.open('settings')),
@@ -23,6 +30,11 @@ abstract final class AppLocator {
       () => ApiClient(baseUrl: AppConfig.baseUrl),
     );
 
-    // Add the services and repositories of your features here.
+    // Your features. Add the services and repositories here too.
+    _getIt.registerSingleton<FeaturePersistent>(
+      FeaturePersistentImpl(
+        await Hive.openBox<FeatureModel>(FeaturePersistentImpl.boxName),
+      ),
+    );
   }
 }

@@ -11,9 +11,13 @@ import 'package:get_it/get_it.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 void main() {
+  late AppSettings settings;
+
   setUp(() async {
     final box = await Hive.openBox<dynamic>('test', bytes: Uint8List(0));
-    GetIt.instance.registerSingleton(AppSettings(LocalStorage(box)));
+    settings = AppSettings(LocalStorage(box));
+    // AppRouter takes the settings from here for the first screen.
+    GetIt.instance.registerSingleton(settings);
   });
   tearDown(() async {
     await GetIt.instance.reset();
@@ -21,7 +25,7 @@ void main() {
   });
 
   testWidgets('app starts, and the theme button works', (tester) async {
-    await tester.pumpWidget(const App());
+    await tester.pumpWidget(App(settings: settings));
     await tester.pumpAndSettle();
     expect(find.text('It works'), findsOneWidget);
 
