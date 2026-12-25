@@ -4,6 +4,10 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import '../../features/feature/models/feature_model.dart';
 import '../../features/feature/persistent/feature_persistent.dart';
 import '../../features/feature/persistent/feature_persistent_impl.dart';
+import '../../features/feature/repositories/feature_repository.dart';
+import '../../features/feature/repositories/feature_repository_impl.dart';
+import '../../features/feature/services/feature_service.dart';
+import '../../features/feature/services/feature_service_http_impl.dart';
 import '../network/api_client.dart';
 import '../storage/local_storage.dart';
 import 'app_config.dart';
@@ -34,6 +38,15 @@ abstract final class AppLocator {
     _getIt.registerSingleton<FeaturePersistent>(
       FeaturePersistentImpl(
         await Hive.openBox<FeatureModel>(FeaturePersistentImpl.boxName),
+      ),
+    );
+    _getIt.registerLazySingleton<FeatureService>(
+      () => FeatureServiceHttpImpl(get<ApiClient>()),
+    );
+    _getIt.registerLazySingleton<FeatureRepository>(
+      () => FeatureRepositoryImpl(
+        service: get<FeatureService>(),
+        persistent: get<FeaturePersistent>(),
       ),
     );
   }

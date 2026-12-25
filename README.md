@@ -19,7 +19,7 @@ assets/          images, icons, logo, fonts, animations
 lib/
   core/
     constants/   colors, text styles, sizes, theme, asset paths
-    setup/       mock or real backend, get_it, Firebase, theme and language
+    setup/       backend address, get_it, Firebase, theme and language
     routing/     all pages and their paths
     errors/      AppException, Result, Firebase login errors, crash handler
     network/     HTTP setup (optional, delete it if you use only Firebase)
@@ -82,12 +82,12 @@ If you never need Firebase, delete `app_firebase.dart`, `firebase_auth_error.dar
 flutter pub remove firebase_core firebase_auth firebase_crashlytics
 ```
 
-## Mock or real backend
+## Backend
 
-Debug uses mock data. Release uses the real backend. To change it:
+Set the address of your backend when you run or build:
 
 ```
-flutter run --dart-define=USE_MOCK=false --dart-define=BASE_URL=https://api.example.com
+flutter run --dart-define=BASE_URL=https://api.example.com
 ```
 
 Do not put secret keys in `--dart-define`. People can read them from the built app.

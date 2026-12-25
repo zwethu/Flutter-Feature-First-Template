@@ -12,6 +12,12 @@
 - Use a state tool that is not Riverpod, Provider or Bloc
 - Add a new package
 
+## New feature
+
+1. Copy `features/feature/` and rename everything.
+2. Keep the same layers and file names.
+3. Do not change `features/feature/`. It is the example.
+
 ## Code style
 
 - No loose constants or functions. Put them inside a class.
