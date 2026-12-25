@@ -1,0 +1,26 @@
+{
+  "@@locale": "en",
+
+  "errorNoInternet": "No internet. Please try again.",
+  "errorNotLoggedIn": "Please log in again.",
+  "errorNotFound": "We could not find this.",
+  "errorNoPermission": "You do not have permission to do this.",
+  "errorBadInput": "Please check what you typed.",
+  "errorTooManyTries": "Too many tries. Please wait a moment.",
+  "errorServer": "Server problem. Try again later.",
+  "errorWrongLogin": "Email or password is wrong.",
+  "errorEmailInUse": "This email already has an account.",
+  "errorWeakPassword": "Please use a stronger password.",
+  "errorWrongCode": "This code is wrong or too old.",
+  "errorOtherLoginMethod": "You used another way to log in before. Please use that one.",
+  "errorAccountDisabled": "This account is turned off.",
+  "errorUnknown": "Something went wrong. Please try again.",
+  "errorCrash": "Something went wrong. Please go back and try again.",
+
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+
+  "startTitle": "It works",
+  "startBody": "Add your first feature in lib/features/"
+}

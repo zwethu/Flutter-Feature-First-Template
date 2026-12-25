@@ -1,0 +1,85 @@
+# flutter_feature_first_template
+
+A Flutter template repo with a feature-first folder structure, already made for you. Copy it and start building.
+
+## Start
+
+```
+flutter create . --platforms=android,ios,web
+flutter pub get
+flutter run
+```
+
+The first command adds the android, ios and web folders. It keeps the files that are already here.
+
+## Folders
+
+```
+assets/          images, icons, logo, fonts, animations
+lib/
+  core/
+    constants/   colors, text styles, sizes, theme, asset paths
+    setup/       mock or real backend, get_it, Firebase, theme and language
+    routing/     all pages and their paths
+    errors/      AppException, Result, Firebase login errors, crash handler
+    network/     HTTP setup (optional, delete it if you use only Firebase)
+    storage/     save data on the phone with Hive
+    l10n/        all texts, one file for each language
+    utils/       small helpers that know nothing about any feature
+  shared/        things used by 2 or more features
+  features/      your features
+```
+
+## Theme and language
+
+`AppSettings` holds what the user picked, and Hive saves it on the phone:
+
+```dart
+final settings = AppLocator.get<AppSettings>();
+settings.setThemeMode(ThemeMode.dark); // light, dark or system
+settings.setLocale(const Locale('en')); // null = language of the phone
+```
+
+To add a text, put it in `lib/core/l10n/app_en.arb` and use it:
+
+```dart
+Text(AppLocalizations.of(context).startTitle)
+```
+
+To add a language, copy `app_en.arb`, for example to `app_th.arb`. Change `@@locale` and the texts. Then run `flutter gen-l10n`.
+
+Do not edit the `app_localizations*.dart` files. Flutter makes them.
+
+## Firebase and Crashlytics
+
+The code is ready, but it is **off**. The app runs without a Firebase project.
+
+To turn it on:
+
+1. Run `flutterfire configure` with your own Firebase project.
+2. In `lib/core/setup/app_firebase.dart`, pass `DefaultFirebaseOptions.currentPlatform` to `Firebase.initializeApp`.
+3. Run or build with this flag:
+
+```
+flutter run --dart-define=USE_FIREBASE=true
+```
+
+Use the same flag for your release build. Without it, you get no crash reports.
+
+Crashes go online only from release builds. Crashlytics does not work on web.
+
+If you never need Firebase, delete `app_firebase.dart`, `firebase_auth_error.dart` and their tests, and remove `AppFirebase` from `main.dart`. Then run:
+
+```
+flutter pub remove firebase_core firebase_auth firebase_crashlytics
+```
+
+## Mock or real backend
+
+Debug uses mock data. Release uses the real backend. To change it:
+
+```
+flutter run --dart-define=USE_MOCK=false --dart-define=BASE_URL=https://api.example.com
+```
+
+Do not put secret keys in `--dart-define`. People can read them from the built app.
