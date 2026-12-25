@@ -18,7 +18,11 @@ void main() {
           .getPage(limit: 20, after: older);
       expect(models.single.id, 'b');
       expect(api.calls, ['GET /features']);
-      expect(api.lastQuery, {'limit': 20, 'after': 'a'});
+      expect(api.lastQuery, {
+        'limit': 20,
+        'after': 'a',
+        'afterCreatedAt': older.toJson()['createdAt'],
+      });
     });
 
     test('a wrong JSON shape is a server error, not a crash', () async {
@@ -28,11 +32,11 @@ void main() {
       expect(service.getById('a'), fails);
     });
 
-    test('add does not send the id and the date', () async {
-      final api = _FakeApi(answer: older.toJson());
-      await FeatureServiceHttpImpl(api).add(older);
-      expect(api.calls, ['POST /features']);
-      expect(api.lastBody, {'title': 'A'});
+    test('save sends the model with its id', () async {
+      final api = _FakeApi();
+      await FeatureServiceHttpImpl(api).save(older);
+      expect(api.calls, ['PUT /features/a']);
+      expect(api.lastBody, older.toJson());
     });
 
     test('a strange id is safe in the path', () async {
@@ -41,10 +45,10 @@ void main() {
       expect(api.calls, ['GET /features/a%2Fb%20c']);
     });
 
-    test('update needs an id', () async {
+    test('save needs an id', () async {
       final api = _FakeApi();
       await expectLater(
-        FeatureServiceHttpImpl(api).update(const FeatureModel(title: 'A')),
+        FeatureServiceHttpImpl(api).save(const FeatureModel(title: 'A')),
         throwsType(AppErrorType.badInput),
       );
       expect(api.calls, isEmpty);

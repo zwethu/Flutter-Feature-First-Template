@@ -12,100 +12,79 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
 
 void main() {
-  final older = FeatureModel(id: 'a', title: 'A', createdAt: DateTime(2025));
-  final newer = FeatureModel(id: 'b', title: 'B', createdAt: DateTime(2026));
+  final model = FeatureModel(id: 'a', title: 'A', createdAt: DateTime(2025));
   late FeaturePersistent persistent;
+  late _FakeService service;
+  late FeatureRepository repository;
 
-  FeatureRepository make({AppErrorType? error, FeaturePersistent? phone}) =>
-      FeatureRepositoryImpl(
-        service: _FakeService([newer, older], error),
-        persistent: phone ?? persistent,
-      );
+  Matcher failsWith(AppErrorType type) => isA<Failure<Object?>>()
+      .having((result) => result.error.type, 'type', type);
 
   // `bytes` keeps the box in memory, so the test needs no phone storage.
   setUp(() async {
     persistent = FeaturePersistentImpl(
-      await Hive.openBox<FeatureModel>('test', bytes: Uint8List(0)),
+      box: await Hive.openBox<FeatureModel>('test', bytes: Uint8List(0)),
+      pendingBox: await Hive.openBox<String>('pending', bytes: Uint8List(0)),
     );
+    service = _FakeService();
+    repository =
+        FeatureRepositoryImpl(service: service, persistent: persistent);
   });
   tearDown(Hive.close);
 
-  test('the first page is saved', () async {
-    final repository = make();
-    expect(repository.getSaved(), isEmpty);
-    final result = await repository.getPage();
-    expect((result as Success<List<FeatureModel>>).data, [newer, older]);
-    expect(repository.getSaved(), [newer, older]);
-    expect(repository.getSavedById('a'), older);
-  });
-
-  test('the next page starts after the last model, and is not saved', () async {
-    final repository = make();
-    final result = await repository.getPage(after: newer);
-    expect((result as Success<List<FeatureModel>>).data, [older]);
-    expect(repository.getSaved(), isEmpty);
-  });
-
-  test('add, update and delete also change the saved data', () async {
-    final repository = make();
-    await repository.getPage();
-
-    final result = await repository.add(const FeatureModel(title: 'C'));
+  test('add works offline, and sync sends it later', () async {
+    service.error = AppErrorType.noInternet;
+    final result = await repository.add(const FeatureModel(title: 'New'));
     final added = (result as Success<FeatureModel>).data;
-    expect(repository.getSavedById(added.id!), added);
+    expect(repository.getAll(), [added]);
+    expect(await repository.sync(), failsWith(AppErrorType.noInternet));
+    expect(persistent.getPendingIds(), [added.id]);
 
-    await repository.update(older.copyWith(title: 'New'));
-    expect(repository.getSavedById('a')?.title, 'New');
+    service.error = null;
+    expect(await repository.sync(), isA<Success<void>>());
+    expect(service.models, {added.id: added});
+    expect(persistent.getPendingIds(), isEmpty);
+  });
 
+  test('sync sends a delete', () async {
+    service.models['a'] = model;
+    await repository.loadPage();
     await repository.delete('a');
-    expect(repository.getSavedById('a'), isNull);
+    await repository.sync();
+    expect(service.models, isEmpty);
+    expect(persistent.getPendingIds(), isEmpty);
   });
 
-  test('when the backend fails, the saved data does not change', () async {
-    await persistent.saveAll([older]);
-    final repository = make(error: AppErrorType.noInternet);
-
-    final results = <Result<Object?>>[
-      await repository.getPage(),
-      await repository.getById('a'),
-      await repository.add(newer),
-      await repository.update(older.copyWith(title: 'New')),
-      await repository.delete('a'),
-    ];
-    for (final result in results) {
-      expect(
-        result,
-        isA<Failure<Object?>>()
-            .having((r) => r.error.type, 'type', AppErrorType.noInternet),
-      );
-    }
-    expect(repository.getSaved(), [older]);
+  test('when the backend says no, its data comes back', () async {
+    service.models['a'] = model;
+    await repository.loadPage();
+    await repository.update(model.copyWith(title: 'Bad'));
+    service.saveError = AppErrorType.badInput;
+    expect(await repository.sync(), failsWith(AppErrorType.badInput));
+    expect(repository.getById('a'), model);
+    expect(persistent.getPendingIds(), isEmpty);
   });
 
-  test('when only the phone fails, the result is still Success', () async {
-    final repository = make(phone: _FullPhone());
-    expect(await repository.getPage(), isA<Success<List<FeatureModel>>>());
-    expect(await repository.add(newer), isA<Success<FeatureModel>>());
-    expect(await repository.delete('a'), isA<Success<void>>());
-  });
-
-  test('clearSaved deletes the saved data', () async {
-    final repository = make();
-    await repository.getPage();
-    await repository.clearSaved();
-    expect(repository.getSaved(), isEmpty);
+  test('loadPage gives null after the last page', () async {
+    service.models['a'] = model;
+    final result = await repository.loadPage();
+    expect((result as Success<FeatureModel?>).data, isNull);
+    expect(repository.getAll(), [model]);
   });
 }
 
-/// A small backend in memory. When [error] is not null, every call fails.
+/// A small backend in memory.
 class _FakeService implements FeatureService {
-  _FakeService(this.models, this.error);
+  final Map<String, FeatureModel> models = {};
 
-  final List<FeatureModel> models;
-  final AppErrorType? error;
+  /// Every call fails with it.
+  AppErrorType? error;
 
-  void _check() {
-    final type = error;
+  /// Only [save] fails with it.
+  AppErrorType? saveError;
+
+  void _check([AppErrorType? other]) {
+    final type = error ?? other;
     if (type != null) throw AppException(type);
   }
 
@@ -115,41 +94,24 @@ class _FakeService implements FeatureService {
     FeatureModel? after,
   }) async {
     _check();
-    final start = after == null ? 0 : models.indexOf(after) + 1;
-    return models.skip(start).take(limit).toList();
+    return models.values.take(limit).toList();
   }
 
   @override
   Future<FeatureModel> getById(String id) async {
     _check();
-    return models.firstWhere((model) => model.id == id);
+    return models[id] ?? (throw const AppException(AppErrorType.notFound));
   }
 
   @override
-  Future<FeatureModel> add(FeatureModel model) async {
+  Future<void> save(FeatureModel model) async {
+    _check(saveError);
+    models[model.id!] = model;
+  }
+
+  @override
+  Future<void> delete(String id) async {
     _check();
-    return model.copyWith(id: 'new');
+    models.remove(id);
   }
-
-  @override
-  Future<FeatureModel> update(FeatureModel model) async {
-    _check();
-    return model;
-  }
-
-  @override
-  Future<void> delete(String id) async => _check();
-}
-
-/// A phone that can not save anything.
-class _FullPhone extends Fake implements FeaturePersistent {
-  @override
-  Future<void> save(FeatureModel model) async => throw Exception('Full');
-
-  @override
-  Future<void> saveAll(List<FeatureModel> models) async =>
-      throw Exception('Full');
-
-  @override
-  Future<void> delete(String id) async => throw Exception('Full');
 }

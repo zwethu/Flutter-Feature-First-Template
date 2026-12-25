@@ -11,43 +11,37 @@ void main() {
   final newer = FeatureModel(id: 'b', title: 'B', createdAt: DateTime(2026));
   late FeaturePersistent persistent;
 
+  List<FeatureModel> all() => persistent.getAll();
+
   // `bytes` keeps the box in memory, so the test needs no phone storage.
   setUp(() async {
     persistent = FeaturePersistentImpl(
-      await Hive.openBox<FeatureModel>('test', bytes: Uint8List(0)),
+      box: await Hive.openBox<FeatureModel>('test', bytes: Uint8List(0)),
+      pendingBox: await Hive.openBox<String>('pending', bytes: Uint8List(0)),
     );
   });
   tearDown(Hive.close);
 
-  test('getAll gives the newest first', () async {
-    await persistent.saveAll([older, newer]);
-    expect(persistent.getAll(), [newer, older]);
+  test('replace deletes old models, but keeps waiting changes', () async {
+    await persistent.saveFromBackend([older], replace: true);
+    await persistent.saveChange(const FeatureModel(id: 'c'));
+    await persistent.saveFromBackend([newer], replace: true);
+    expect(all().map((model) => model.id), ['b', 'c']);
   });
 
-  test('saveAll deletes the old models that are not in the new list', () async {
-    await persistent.saveAll([older, newer]);
-    await persistent.saveAll([newer]);
-    expect(persistent.getAll(), [newer]);
+  test('the backend does not change a model with a waiting change', () async {
+    await persistent.saveChange(older.copyWith(title: 'Mine'));
+    await persistent.deleteChange('b');
+    await persistent.saveFromBackend([newer, older], replace: true);
+    expect(all().single.title, 'Mine');
+    expect(persistent.getPending('a'), PendingChange.save);
+    expect(persistent.getPending('b'), PendingChange.delete);
   });
 
-  test('save adds a model, or changes the one with the same id', () async {
-    await persistent.save(older);
-    await persistent.save(older.copyWith(title: 'New'));
-    expect(persistent.getAll(), hasLength(1));
-    expect(persistent.getById('a')?.title, 'New');
-  });
-
-  test('a model without an id is not saved', () async {
-    await persistent.save(const FeatureModel(title: 'No id'));
-    await persistent.saveAll(const [FeatureModel(title: 'No id')]);
-    expect(persistent.getAll(), isEmpty);
-  });
-
-  test('delete and clear', () async {
-    await persistent.saveAll([older, newer]);
-    await persistent.delete('a');
-    expect(persistent.getAll(), [newer]);
+  test('clear deletes everything', () async {
+    await persistent.saveChange(older);
     await persistent.clear();
-    expect(persistent.getAll(), isEmpty);
+    expect(all(), isEmpty);
+    expect(persistent.getPendingIds(), isEmpty);
   });
 }
