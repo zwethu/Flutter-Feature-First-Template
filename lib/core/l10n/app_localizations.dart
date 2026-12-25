@@ -202,6 +202,78 @@ abstract class AppLocalizations {
   /// **'Dark'**
   String get themeDark;
 
+  /// No description provided for @buttonSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get buttonSave;
+
+  /// No description provided for @buttonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get buttonCancel;
+
+  /// No description provided for @buttonDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get buttonDelete;
+
+  /// No description provided for @buttonTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get buttonTryAgain;
+
+  /// No description provided for @featureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Features'**
+  String get featureTitle;
+
+  /// No description provided for @featureEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get featureEmpty;
+
+  /// No description provided for @featureNoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No title'**
+  String get featureNoTitle;
+
+  /// No description provided for @featureAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get featureAdd;
+
+  /// No description provided for @featureEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get featureEdit;
+
+  /// No description provided for @featureTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get featureTitleLabel;
+
+  /// No description provided for @featureDeleteQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this?'**
+  String get featureDeleteQuestion;
+
+  /// No description provided for @startButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the example'**
+  String get startButton;
+
   /// No description provided for @startTitle.
   ///
   /// In en, this message translates to:

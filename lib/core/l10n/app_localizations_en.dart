@@ -65,6 +65,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDark => 'Dark';
 
   @override
+  String get buttonSave => 'Save';
+
+  @override
+  String get buttonCancel => 'Cancel';
+
+  @override
+  String get buttonDelete => 'Delete';
+
+  @override
+  String get buttonTryAgain => 'Try again';
+
+  @override
+  String get featureTitle => 'Features';
+
+  @override
+  String get featureEmpty => 'Nothing here yet.';
+
+  @override
+  String get featureNoTitle => 'No title';
+
+  @override
+  String get featureAdd => 'Add';
+
+  @override
+  String get featureEdit => 'Edit';
+
+  @override
+  String get featureTitleLabel => 'Title';
+
+  @override
+  String get featureDeleteQuestion => 'Delete this?';
+
+  @override
+  String get startButton => 'Open the example';
+
+  @override
   String get startTitle => 'It works';
 
   @override

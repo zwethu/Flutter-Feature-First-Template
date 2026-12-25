@@ -16,12 +16,20 @@
 
 1. Copy `features/feature/` and rename everything.
 2. Keep the same layers and file names.
-3. Do not change `features/feature/`. It is the example.
+3. In `state/`, keep one folder: riverpod, provider or bloc. Delete the other
+   two in your copy. Keep `feature_state.dart`.
+4. Do not change `features/feature/`. It is the example.
+5. A widget that does not use this feature's model or state goes in
+   `core/reusable_widgets/` from the start. `core/` never imports a feature's widgets.
+6. If you need a model or repository of another feature, import it from that
+   feature. Do not copy or move it.
 
 ## Code style
 
 - No loose constants or functions. Put them inside a class.
   This keeps Ctrl+Space clean.
+- No functions that return a widget, like `Widget _buildList()`. Make a widget
+  class in `widgets/`.
 - Use `AppColors`, `AppText`, `AppSizes` and `AppAssets` on screens.
 - A class gets everything it needs from its constructor, so we can test it.
   Only `main.dart` and `AppRouter` call `AppLocator.get`. Screens, state,

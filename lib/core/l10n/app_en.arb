@@ -21,6 +21,20 @@
   "themeLight": "Light",
   "themeDark": "Dark",
 
+  "buttonSave": "Save",
+  "buttonCancel": "Cancel",
+  "buttonDelete": "Delete",
+  "buttonTryAgain": "Try again",
+
+  "featureTitle": "Features",
+  "featureEmpty": "Nothing here yet.",
+  "featureNoTitle": "No title",
+  "featureAdd": "Add",
+  "featureEdit": "Edit",
+  "featureTitleLabel": "Title",
+  "featureDeleteQuestion": "Delete this?",
+
+  "startButton": "Open the example",
   "startTitle": "It works",
   "startBody": "Add your first feature in lib/features/"
 }

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/feature/repositories/feature_repository.dart';
+import '../../features/feature/screens/feature_screen.dart';
+import '../../features/feature/state/riverpod/feature_notifier.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_sizes.dart';
 import '../constants/app_text.dart';
@@ -21,6 +25,17 @@ abstract final class AppRouter {
         path: AppRoutes.start,
         builder: (context, state) => StartScreen(
           settings: AppLocator.get<AppSettings>(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.feature,
+        builder: (context, state) => ProviderScope(
+          overrides: [
+            FeatureNotifier.provider.overrideWith(
+              () => FeatureNotifier(AppLocator.get<FeatureRepository>()),
+            ),
+          ],
+          child: const FeatureScreen(),
         ),
       ),
     ],
@@ -75,6 +90,11 @@ class StartScreen extends StatelessWidget {
                     onSelectionChanged: (modes) =>
                         settings.setThemeMode(modes.first),
                   ),
+                ),
+                const SizedBox(height: AppSizes.l),
+                FilledButton(
+                  onPressed: () => context.push(AppRoutes.feature),
+                  child: Text(texts.startButton),
                 ),
               ],
             ),

@@ -26,7 +26,7 @@ lib/
     storage/     save data on the phone with Hive
     l10n/        all texts, one file for each language
     utils/       small helpers that know nothing about any feature
-  shared/        things used by 2 or more features
+    reusable_widgets/  used by many features, like a message box
   features/      your features
 ```
 
