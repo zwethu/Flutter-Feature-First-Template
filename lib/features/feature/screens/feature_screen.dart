@@ -41,8 +41,13 @@ class _FeatureScreenState extends ConsumerState<FeatureScreen> {
     // old list, we keep the list and show a small message.
     ref.listen(FeatureNotifier.provider, (before, now) {
       final error = now.error;
-      if (error == null || error == before?.error || now.models.isEmpty) return;
-      _showMessage(error.message(context));
+      if (error != null && error != before?.error && now.models.isNotEmpty) {
+        _showMessage(error.message(context));
+      }
+      final syncError = now.syncError;
+      if (syncError != null && syncError != before?.syncError) {
+        _showMessage(syncError.message(context));
+      }
     });
 
     return Scaffold(

@@ -13,8 +13,10 @@ class FeatureServiceHttpImpl implements FeatureService {
 
   final ApiClient _api;
 
-  /// Calls `/features?limit=20&after=<last id>`.
   /// The backend must send the newest first.
+  ///
+  /// We send the id and the date of the last model. With the date, the backend
+  /// finds the next page even when that model was deleted.
   @override
   Future<List<FeatureModel>> getPage({
     required int limit,
@@ -22,7 +24,13 @@ class FeatureServiceHttpImpl implements FeatureService {
   }) async {
     final data = await _api.get(
       _path,
-      query: {'limit': limit, if (after != null) 'after': after.id},
+      query: {
+        'limit': limit,
+        if (after != null) ...{
+          'after': after.id,
+          'afterCreatedAt': after.toJson()['createdAt'],
+        },
+      },
     );
     if (data is! List) throw _wrongShape(data);
     return [for (final item in data) _toModel(item)];
@@ -32,20 +40,12 @@ class FeatureServiceHttpImpl implements FeatureService {
   Future<FeatureModel> getById(String id) async =>
       _toModel(await _api.get(_pathOf(id)));
 
+  /// The backend must add the model when it does not have this id yet.
   @override
-  Future<FeatureModel> add(FeatureModel model) async {
-    // The backend makes these two.
-    final body = model.toJson()
-      ..remove('id')
-      ..remove('createdAt');
-    return _toModel(await _api.post(_path, body: body));
-  }
-
-  @override
-  Future<FeatureModel> update(FeatureModel model) async {
+  Future<void> save(FeatureModel model) async {
     final id = model.id;
     if (id == null) throw const AppException(AppErrorType.badInput);
-    return _toModel(await _api.put(_pathOf(id), body: model.toJson()));
+    await _api.put(_pathOf(id), body: model.toJson());
   }
 
   @override

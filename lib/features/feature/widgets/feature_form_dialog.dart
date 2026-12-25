@@ -14,11 +14,11 @@ class FeatureFormDialog extends StatefulWidget {
   /// Null = add a new one.
   final FeatureModel? model;
 
-  final Future<Result<FeatureModel>> Function(String title) onSave;
+  final Future<Result<void>> Function(String title) onSave;
 
   static Future<void> show(
     BuildContext context, {
-    required Future<Result<FeatureModel>> Function(String title) onSave,
+    required Future<Result<void>> Function(String title) onSave,
     FeatureModel? model,
   }) =>
       showDialog<void>(

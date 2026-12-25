@@ -24,6 +24,15 @@
 6. If you need a model or repository of another feature, import it from that
    feature. Do not copy or move it.
 
+## Data: offline first
+
+- The screen shows only what is on the phone. State starts with `getAll()` and
+  listens to `watchAll()`.
+- `add`, `update` and `delete` change the phone first. Then state calls
+  `sync()` to send them.
+- Screen opens or pull to refresh: `sync()`, then `loadPage()`.
+- The app makes the id, not the backend.
+
 ## Code style
 
 - No loose constants or functions. Put them inside a class.
@@ -40,3 +49,4 @@
 - Services and repositories are singletons, made in `AppLocator`.
   The state of one screen is never a singleton.
 - Logout must clear all saved user data.
+- Do not write tests for screens.

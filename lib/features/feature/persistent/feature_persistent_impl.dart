@@ -1,16 +1,35 @@
+import 'dart:async';
+
 import 'package:hive_ce/hive_ce.dart';
 
 import '../models/feature_model.dart';
 import 'feature_persistent.dart';
 
-/// Saves the models on the phone with Hive.
+/// Saves the models and the waiting changes on the phone with Hive.
+///
+/// The order of the writes is important. The app can stop between two writes,
+/// and then no change of the user may get lost.
 class FeaturePersistentImpl implements FeaturePersistent {
-  const FeaturePersistentImpl(this._box);
+  FeaturePersistentImpl({
+    required Box<FeatureModel> box,
+    required Box<String> pendingBox,
+  })  : _box = box,
+        _pendingBox = pendingBox;
 
-  /// Every feature needs its own box name.
+  /// Every feature needs its own box names.
   static const String boxName = 'feature_box';
+  static const String pendingBoxName = 'feature_pending_box';
 
   final Box<FeatureModel> _box;
+
+  /// Key: the id of the model. Value: the name of the [PendingChange].
+  final Box<String> _pendingBox;
+
+  final StreamController<void> _changed = StreamController.broadcast();
+
+  @override
+  Stream<List<FeatureModel>> watchAll() =>
+      _changed.stream.map((_) => getAll());
 
   // Hive does not keep the order of the list, so we sort it.
   @override
@@ -26,28 +45,67 @@ class FeaturePersistentImpl implements FeaturePersistent {
   FeatureModel? getById(String id) => _box.get(id);
 
   @override
-  Future<void> save(FeatureModel model) async {
+  Future<void> saveChange(FeatureModel model) async {
     final id = model.id;
-    if (id == null) return;
+    if (id == null) throw ArgumentError('The model needs an id');
+    await _pendingBox.put(id, PendingChange.save.name);
     await _box.put(id, model);
+    _changed.add(null);
   }
 
   @override
-  Future<void> saveAll(List<FeatureModel> models) async {
+  Future<void> deleteChange(String id) async {
+    await _pendingBox.put(id, PendingChange.delete.name);
+    await _box.delete(id);
+    _changed.add(null);
+  }
+
+  @override
+  Future<void> saveFromBackend(
+    List<FeatureModel> models, {
+    required bool replace,
+  }) async {
     final byId = {
       for (final model in models)
-        if (model.id case final String id) id: model,
+        if (model.id case final String id)
+          if (!_pendingBox.containsKey(id)) id: model,
     };
-    // Save first, delete after. If the app stops here, no data is lost.
     await _box.putAll(byId);
-    await _box.deleteAll(
-      _box.keys.where((key) => !byId.containsKey(key)).toList(),
-    );
+    if (replace) {
+      await _box.deleteAll(
+        _box.keys
+            .where(
+              (id) => !byId.containsKey(id) && !_pendingBox.containsKey(id),
+            )
+            .toList(),
+      );
+    }
+    _changed.add(null);
   }
 
   @override
-  Future<void> delete(String id) => _box.delete(id);
+  Future<void> remove(String id) async {
+    await _box.delete(id);
+    await _pendingBox.delete(id);
+    _changed.add(null);
+  }
 
   @override
-  Future<void> clear() => _box.clear();
+  List<String> getPendingIds() => _pendingBox.keys.cast<String>().toList();
+
+  @override
+  PendingChange? getPending(String id) {
+    final name = _pendingBox.get(id);
+    return name == null ? null : PendingChange.values.byName(name);
+  }
+
+  @override
+  Future<void> removePending(String id) => _pendingBox.delete(id);
+
+  @override
+  Future<void> clear() async {
+    await _pendingBox.clear();
+    await _box.clear();
+    _changed.add(null);
+  }
 }

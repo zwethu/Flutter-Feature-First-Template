@@ -37,7 +37,9 @@ abstract final class AppLocator {
     // Your features. Add the services and repositories here too.
     _getIt.registerSingleton<FeaturePersistent>(
       FeaturePersistentImpl(
-        await Hive.openBox<FeatureModel>(FeaturePersistentImpl.boxName),
+        box: await Hive.openBox<FeatureModel>(FeaturePersistentImpl.boxName),
+        pendingBox:
+            await Hive.openBox<String>(FeaturePersistentImpl.pendingBoxName),
       ),
     );
     _getIt.registerLazySingleton<FeatureService>(

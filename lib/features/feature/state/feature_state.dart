@@ -3,7 +3,6 @@ import 'package:equatable/equatable.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/errors/result.dart';
 import '../models/feature_model.dart';
-import '../repositories/feature_repository.dart';
 
 /// Everything the list screen needs to know.
 ///
@@ -14,10 +13,13 @@ class FeatureState extends Equatable {
     this.models = const [],
     this.isLoading = false,
     this.isLoadingMore = false,
+    this.next,
     this.hasMore = true,
     this.error,
+    this.syncError,
   });
 
+  /// The list on the phone. It only changes when the phone changes.
   final List<FeatureModel> models;
 
   /// The first page is loading. [models] can already have the saved list.
@@ -26,74 +28,82 @@ class FeatureState extends Equatable {
   /// The next page is loading.
   final bool isLoadingMore;
 
+  /// The `after` for the next page.
+  final FeatureModel? next;
+
   /// False after the last page.
   final bool hasMore;
 
   /// The list could not load. [models] can still have the old list.
   final AppException? error;
 
+  /// The backend did not take a change of the user.
+  final AppException? syncError;
+
   bool get canLoadMore => hasMore && !isLoading && !isLoadingMore;
 
-  FeatureState afterLoad(Result<List<FeatureModel>> result) =>
+  FeatureState withModels(List<FeatureModel> models) =>
+      copyWith(models: models, error: error, syncError: syncError);
+
+  FeatureState afterLoad(Result<FeatureModel?> result) =>
+      _afterPage(result, isLoading: false, isLoadingMore: isLoadingMore);
+
+  FeatureState afterLoadMore(Result<FeatureModel?> result) =>
+      _afterPage(result, isLoading: isLoading, isLoadingMore: false);
+
+  FeatureState _afterPage(
+    Result<FeatureModel?> result, {
+    required bool isLoading,
+    required bool isLoadingMore,
+  }) =>
       switch (result) {
-        Success(:final data) => FeatureState(
-            models: data,
-            hasMore: data.length >= FeatureRepository.pageSize,
+        Success(data: final next) => FeatureState(
+            models: models,
+            isLoading: isLoading,
+            isLoadingMore: isLoadingMore,
+            next: next,
+            hasMore: next != null,
+            syncError: syncError,
           ),
-        Failure(:final error) => copyWith(isLoading: false, error: error),
+        Failure(:final error) => copyWith(
+            isLoading: isLoading,
+            isLoadingMore: isLoadingMore,
+            error: error,
+            syncError: syncError,
+          ),
       };
 
-  /// [after] is the model we used to ask for this page.
-  FeatureState afterLoadMore(
-    Result<List<FeatureModel>> result, {
-    required FeatureModel? after,
-  }) {
-    // The list changed while we waited, for example by a refresh. This page
-    // does not fit at the end of the list any more.
-    if (models.lastOrNull != after) return copyWith(isLoadingMore: false);
-
-    return switch (result) {
-      Success(:final data) => copyWith(
-          models: [...models, ...data],
-          isLoadingMore: false,
-          hasMore: data.length >= FeatureRepository.pageSize,
-        ),
-      Failure(:final error) => copyWith(isLoadingMore: false, error: error),
-    };
-  }
-
-  FeatureState afterAdd(FeatureModel added) =>
-      copyWith(models: [added, ...models]);
-
-  FeatureState afterUpdate(FeatureModel updated) => copyWith(
-        models: [
-          for (final model in models) model.id == updated.id ? updated : model,
-        ],
+  /// No internet is not an error here. The change waits for the next sync.
+  FeatureState afterSync(Result<void> result) => copyWith(
+        error: error,
+        syncError: switch (result) {
+          Failure(error: final syncError)
+              when syncError.type != AppErrorType.noInternet =>
+            syncError,
+          _ => null,
+        },
       );
 
-  FeatureState afterDelete(String id) => copyWith(
-        models: [
-          for (final model in models)
-            if (model.id != id) model,
-        ],
-      );
-
-  /// Makes a copy with some new values. The old [error] is always removed.
+  /// Makes a copy with some new values. The old [error] and [syncError] are
+  /// always removed.
   FeatureState copyWith({
     List<FeatureModel>? models,
     bool? isLoading,
     bool? isLoadingMore,
-    bool? hasMore,
     AppException? error,
+    AppException? syncError,
   }) =>
       FeatureState(
         models: models ?? this.models,
         isLoading: isLoading ?? this.isLoading,
         isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-        hasMore: hasMore ?? this.hasMore,
+        next: next,
+        hasMore: hasMore,
         error: error,
+        syncError: syncError,
       );
 
   @override
-  List<Object?> get props => [models, isLoading, isLoadingMore, hasMore, error];
+  List<Object?> get props =>
+      [models, isLoading, isLoadingMore, next, hasMore, error, syncError];
 }

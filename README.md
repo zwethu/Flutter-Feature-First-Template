@@ -90,4 +90,11 @@ Set the address of your backend when you run or build:
 flutter run --dart-define=BASE_URL=https://api.example.com
 ```
 
+The app works offline first, so your backend must do this:
+
+- `GET /features?limit=20` gives the newest first. For the next page, the app
+  also sends `after` (id) and `afterCreatedAt` (date) of the last item.
+- `PUT /features/<id>` adds the model, or replaces it. The app makes the id.
+- `DELETE /features/<id>` deletes it.
+
 Do not put secret keys in `--dart-define`. People can read them from the built app.

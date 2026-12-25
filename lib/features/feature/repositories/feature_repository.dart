@@ -4,34 +4,52 @@ import '../models/feature_model.dart';
 /// The contract: what the state layer can ask for.
 /// The state only knows this class, not the service or Hive.
 ///
-/// To open a list fast, the state shows [getSaved] first, then calls [getPage].
-/// When [getPage] fails, the saved list can stay on the screen.
+/// Offline first: the screen only shows what is on the phone.
+/// - Read: start with [getAll], then listen to [watchAll]. [loadPage] only
+///   brings new data to the phone.
+/// - Write: [add], [update] and [delete] change the phone, so they work
+///   without internet. Then call [sync] to send them to the backend.
+///
+/// When the screen opens, or the user pulls to refresh, call [sync] and then
+/// [loadPage].
 abstract interface class FeatureRepository {
-  /// How many models one page has. When [getPage] gives fewer, it was the
-  /// last page.
+  /// How many models one page has. Keep it under the maximum of the backend.
   static const int pageSize = 20;
 
-  /// The first page, saved on the phone. It can be old or empty.
-  List<FeatureModel> getSaved();
+  /// The list on the phone now. Newest first.
+  List<FeatureModel> getAll();
 
-  /// The model saved on the phone. It can be old.
-  FeatureModel? getSavedById(String id);
+  /// The list on the phone again, after every change.
+  Stream<List<FeatureModel>> watchAll();
 
-  /// One page from the backend, newest first.
+  /// The model on the phone.
+  FeatureModel? getById(String id);
+
+  /// Brings one page from the backend to the phone.
   ///
-  /// [after] is the last model on the screen. Null gives the first page, and
-  /// also saves it on the phone.
-  Future<Result<List<FeatureModel>>> getPage({FeatureModel? after});
+  /// Gives back the `after` for the next page, or null after the last page.
+  /// Do not use the last model on the screen for this. It can be a model that
+  /// the backend does not know yet.
+  Future<Result<FeatureModel?>> loadPage({FeatureModel? after});
 
-  Future<Result<FeatureModel>> getById(String id);
+  /// Brings one model from the backend to the phone.
+  Future<Result<void>> loadById(String id);
 
-  /// Use the model it returns. It has the id from the backend.
+  /// Makes the id and `createdAt`. Use the model it returns.
   Future<Result<FeatureModel>> add(FeatureModel model);
 
-  Future<Result<FeatureModel>> update(FeatureModel model);
+  Future<Result<void>> update(FeatureModel model);
 
   Future<Result<void>> delete(String id);
 
+  /// Sends all waiting changes to the backend.
+  ///
+  /// `noInternet` is normal here: the changes wait for the next [sync].
+  /// `badInput`, `noPermission` and `notFound` mean that the backend said no.
+  /// Then the phone goes back to the data of the backend. Tell the user.
+  Future<Result<void>> sync();
+
   /// Call this on logout, so the next user does not see this data.
-  Future<void> clearSaved();
+  /// Call [sync] before it. Changes that were not sent are lost.
+  Future<void> clear();
 }
