@@ -24,6 +24,18 @@
 6. If you need a model or repository of another feature, import it from that
    feature. Do not copy or move it.
 
+## Login and notifications
+
+- `features/auth/` is optional. It works only with `USE_FIREBASE=true`.
+- A new feature that saves user data adds its `clear()` to
+  `AppLocator._clearUserData`.
+- A page that a notification can open must be in `AppRoutes.fromNotification`.
+
+## Version update
+
+- `core/update/` works only with `USE_FIREBASE=true`. The keys are in README.md.
+- The check must never block the app when it fails.
+
 ## Data: offline first
 
 - The screen shows only what is on the phone. State starts with `getAll()` and

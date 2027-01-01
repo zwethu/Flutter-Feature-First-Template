@@ -105,4 +105,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startBody => 'Add your first feature in lib/features/';
+
+  @override
+  String get authEmail => 'Email';
+
+  @override
+  String get authPassword => 'Password';
+
+  @override
+  String get authLogIn => 'Log in';
+
+  @override
+  String get authSignUp => 'Sign up';
+
+  @override
+  String get authLogOut => 'Log out';
+
+  @override
+  String get authNewHere => 'New here? Sign up';
+
+  @override
+  String get authHaveAccount => 'I have an account';
+
+  @override
+  String get authForgotPassword => 'Forgot password?';
+
+  @override
+  String get authResetSent =>
+      'If this email has an account, we sent a link to it.';
+
+  @override
+  String get authDeleteAccount => 'Delete account';
+
+  @override
+  String get authDeleteQuestion =>
+      'Delete your account? You can not undo this.';
+
+  @override
+  String get startFirebaseOff => 'Firebase is not set up. See README.md.';
+
+  @override
+  String get updateTitle => 'Update the app';
+
+  @override
+  String get updateRequired =>
+      'This version is too old. Please update to continue.';
+
+  @override
+  String get updateOptional => 'A new version is ready.';
+
+  @override
+  String get updateNow => 'Update now';
+
+  @override
+  String get updateLater => 'Later';
 }

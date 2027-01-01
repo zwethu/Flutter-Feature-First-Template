@@ -285,6 +285,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add your first feature in lib/features/'**
   String get startBody;
+
+  /// No description provided for @authEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get authEmail;
+
+  /// No description provided for @authPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPassword;
+
+  /// No description provided for @authLogIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get authLogIn;
+
+  /// No description provided for @authSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get authSignUp;
+
+  /// No description provided for @authLogOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get authLogOut;
+
+  /// No description provided for @authNewHere.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? Sign up'**
+  String get authNewHere;
+
+  /// No description provided for @authHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'I have an account'**
+  String get authHaveAccount;
+
+  /// No description provided for @authForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get authForgotPassword;
+
+  /// No description provided for @authResetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If this email has an account, we sent a link to it.'**
+  String get authResetSent;
+
+  /// No description provided for @authDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get authDeleteAccount;
+
+  /// No description provided for @authDeleteQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account? You can not undo this.'**
+  String get authDeleteQuestion;
+
+  /// No description provided for @startFirebaseOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Firebase is not set up. See README.md.'**
+  String get startFirebaseOff;
+
+  /// No description provided for @updateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the app'**
+  String get updateTitle;
+
+  /// No description provided for @updateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This version is too old. Please update to continue.'**
+  String get updateRequired;
+
+  /// No description provided for @updateOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is ready.'**
+  String get updateOptional;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateNow;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
 }
 
 class _AppLocalizationsDelegate

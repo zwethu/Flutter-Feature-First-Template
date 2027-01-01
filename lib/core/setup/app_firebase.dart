@@ -12,7 +12,13 @@ abstract final class AppFirebase {
   static bool _canReport = false;
 
   static Future<void> setup() async {
-    if (!AppConfig.useFirebase) return;
+    if (!AppConfig.useFirebase) {
+      debugPrint(
+        'Firebase is off: no login, push or Crashlytics. '
+        'See "Firebase setup" in README.md.',
+      );
+      return;
+    }
 
     // After `flutterfire configure`, pass the options here:
     // options: DefaultFirebaseOptions.currentPlatform

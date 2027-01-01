@@ -2,6 +2,18 @@
 
 A Flutter template repo with a feature-first folder structure, already made for you. Copy it and start building.
 
+## What is ready
+
+- Feature-first folders with an offline-first example feature
+- State examples for Riverpod, Provider and Bloc
+- Light and dark theme, and texts ready for more languages
+- Saving on the phone with Hive, and HTTP calls to your backend
+- Local notifications
+- With Firebase: login, account deletion, push notifications, version update and Crashlytics
+
+> **Firebase is not set up yet.** The app runs without it, but the Firebase
+> features above are off until you do [Firebase setup](#firebase-setup).
+
 ## Start
 
 ```
@@ -34,11 +46,147 @@ lib/
     errors/      AppException, Result, Firebase login errors, crash handler
     network/     HTTP calls, and a check if the phone is online
     storage/     save data on the phone with Hive
+    notifications/  local and push notifications
+    update/      ask users to update the app
     l10n/        all texts, one file for each language
     utils/       small helpers that know nothing about any feature
     reusable_widgets/  used by many features, like a message box
-  features/      your features
+  features/
+    auth/        login with Firebase (optional)
+    feature/     the example to copy
+test/            tests
 ```
+
+## Firebase setup
+
+You need your own Firebase project. No Firebase files are in this repo.
+
+1. Make a project in the [Firebase console](https://console.firebase.google.com).
+2. Install the tools: `npm install -g firebase-tools`, then `firebase login`,
+   then `dart pub global activate flutterfire_cli`.
+3. Do [Start](#start) first, then run `flutterfire configure` in this folder.
+4. In `lib/core/setup/app_firebase.dart`, pass
+   `DefaultFirebaseOptions.currentPlatform` to `Firebase.initializeApp`.
+5. In the console, turn on Authentication > Sign-in method > Email/Password.
+6. Run with this flag. Use it for your release build too:
+
+```
+flutter run --dart-define=USE_FIREBASE=true
+```
+
+Crashes go online only from release builds. Crashlytics does not work on web.
+
+### No Firebase in your app?
+
+Delete `features/auth/`, `core/update/`, the `push_notifications` files,
+`app_firebase.dart`, `firebase_auth_error.dart`, `auth_redirect.dart` and their
+tests. Remove the lines that use them, then run:
+
+```
+flutter pub remove firebase_core firebase_auth firebase_crashlytics firebase_messaging firebase_remote_config
+flutter analyze
+```
+
+`flutter analyze` shows what is left to remove.
+
+## Login
+
+Email and password with Firebase: sign up, log in, log out, reset password and
+delete account. Delete removes the Firebase account and the data on the phone.
+Data on your own backend or database stays, so delete that on your server.
+It works only when Firebase is on. See [Firebase setup](#firebase-setup).
+
+To use your own backend, write a class that implements `AuthService`, and
+register it in `app_locator.dart`.
+
+No login in your app? Delete `features/auth/`, `auth_redirect.dart` and their
+tests, and remove the auth lines in `app_locator.dart` and `app_router.dart`.
+
+Logout deletes the saved data on the phone. Changes that were not sent are lost.
+This happens only with the logout button, not when Firebase ends a login itself.
+
+## Notifications
+
+Local notifications:
+
+```dart
+final notifications = AppLocator.get<LocalNotifications>(); // in AppRouter
+await notifications.requestPermission();
+await notifications.schedule(
+  id: 1,
+  title: 'Drink water',
+  at: DateTime.now().add(const Duration(hours: 1)),
+  route: AppRoutes.feature, // opens on tap
+);
+```
+
+Push notifications work when Firebase is on. Call
+`PushNotifications.requestPermission()`, then send `getToken()` to your server.
+To test, send a message to that token from the Firebase console. To open a page
+on tap, add the data `route` = `/feature`.
+
+### Android setup (needed)
+
+Without this, the Android build fails. In `android/app/build.gradle.kts`:
+
+```kotlin
+android {
+    compileSdk = 37
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+```
+
+In `AndroidManifest.xml`, so scheduled notifications work:
+
+```xml
+<!-- above <application -->
+<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+
+<!-- inside <application -->
+<receiver android:exported="false"
+    android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+<receiver android:exported="false"
+    android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+    <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED"/>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+        <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+        <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+    </intent-filter>
+</receiver>
+```
+
+### iOS setup
+
+Push needs a paid Apple developer account. In Xcode, add "Push Notifications"
+and "Background Modes > Remote notifications", and upload your APNs key to
+Firebase.
+
+## Version update
+
+Asks users to update, using Firebase Remote Config. Android and iOS only, and
+only when Firebase is on. The app checks once, each time it starts.
+
+In the Firebase console, open Remote Config, add these text values and publish:
+
+| Key | Example | Meaning |
+|---|---|---|
+| `min_version` | `1.0.0` | Older apps must update |
+| `latest_version` | `1.2.0` | Older apps can update or choose "Later" |
+| `android_store_url` | your Play Store link | Opened by "Update now" |
+| `ios_store_url` | your App Store link | Opened by "Update now" |
+
+The app version is `version:` in `pubspec.yaml`. Raise `min_version` only after
+the new version is live in both stores. Without a store link, no internet or
+Firebase off, the app opens normally.
 
 ## Theme and language
 
@@ -77,30 +225,6 @@ dart run flutter_launcher_icons
 dart run flutter_native_splash:create
 ```
 
-## Firebase and Crashlytics
-
-The code is ready, but it is **off**. The app runs without a Firebase project.
-
-To turn it on:
-
-1. Run `flutterfire configure` with your own Firebase project.
-2. In `lib/core/setup/app_firebase.dart`, pass `DefaultFirebaseOptions.currentPlatform` to `Firebase.initializeApp`.
-3. Run or build with this flag:
-
-```
-flutter run --dart-define=USE_FIREBASE=true
-```
-
-Use the same flag for your release build. Without it, you get no crash reports.
-
-Crashes go online only from release builds. Crashlytics does not work on web.
-
-If you never need Firebase, delete `app_firebase.dart`, `firebase_auth_error.dart` and their tests, and remove `AppFirebase` from `main.dart`. Then run:
-
-```
-flutter pub remove firebase_core firebase_auth firebase_crashlytics
-```
-
 ## Backend
 
 Set the address of your backend when you run or build:
@@ -117,3 +241,10 @@ The app works offline first, so your backend must do this:
 - `DELETE /features/<id>` deletes it.
 
 Do not put secret keys in `--dart-define`. People can read them from the built app.
+
+## Tests
+
+```
+flutter analyze
+flutter test
+```

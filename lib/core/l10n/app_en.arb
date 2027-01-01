@@ -36,5 +36,23 @@
 
   "startButton": "Open the example",
   "startTitle": "It works",
-  "startBody": "Add your first feature in lib/features/"
+  "startBody": "Add your first feature in lib/features/",
+
+  "authEmail": "Email",
+  "authPassword": "Password",
+  "authLogIn": "Log in",
+  "authSignUp": "Sign up",
+  "authLogOut": "Log out",
+  "authNewHere": "New here? Sign up",
+  "authHaveAccount": "I have an account",
+  "authForgotPassword": "Forgot password?",
+  "authResetSent": "If this email has an account, we sent a link to it.",
+  "authDeleteAccount": "Delete account",
+  "authDeleteQuestion": "Delete your account? You can not undo this.",
+  "startFirebaseOff": "Firebase is not set up. See README.md.",
+  "updateTitle": "Update the app",
+  "updateRequired": "This version is too old. Please update to continue.",
+  "updateOptional": "A new version is ready.",
+  "updateNow": "Update now",
+  "updateLater": "Later"
 }
